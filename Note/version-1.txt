@@ -1,0 +1,28 @@
+1. **Edit `main.cpp`**
+    
+    Replace `YOUR_WIFI_SSID` and `YOUR_WIFI_PASSWORD` with your network credentials.
+    
+2. **Build and Upload**
+    
+    Use **PlatformIO** or Arduino IDE.
+    
+3. **Connect via Browser**
+    - Open browser on phone/computer on the same Wi-Fi.
+    - Go to `http://<ESP32_IP>/` (shown in Serial Monitor).
+4. **Control Lights**
+    - Use **color picker** to choose color
+    - Use **brightness slider** to adjust intensity
+    - Select **animation**
+    - Update changes in real-time (**WebSocket**)
+    - Save **presets** for quick recall
+5. **Multi-Preset**
+    - Save up to 3 presets in EEPROM
+    - Select them via dropdown
+
+---
+
+✅ **This version fixes:**
+
+- `_handleRequest(): request handler not found` → handled with `onNotFound`
+- WebSocket URL mismatch → now `ws://<IP>:81/`
+- ArduinoJson errors → included correct `#include` and library
