@@ -1,0 +1,60 @@
+## ✅ How to configure & build
+
+1. **Create a PlatformIO project** named e.g. `SmartLight_Pro_v2`.
+2. Put the files above into `src/` with the same filenames.
+3. Edit `platformio.ini` (copy provided).
+4. In `src/main.cpp` set:
+    - `WIFI_SSID` and `WIFI_PASS`
+    - `NUM_STRIPS`, `NUM_LEDS_PER_STRIP`, `DATA_PIN_1`, `DATA_PIN_2` as per your wiring
+    - `GMT_OFFSET_SEC` if not in Dhaka (Dhaka = `+6 * 3600`)
+5. Build & Upload via PlatformIO (choose your ESP32 board).
+6. Open Serial Monitor (115200) — device prints IP if it connected to Wi-Fi.
+
+---
+
+## 📶 How to use (end-user)
+
+1. On same Wi-Fi network, open browser to `http://<ESP32_IP>/` (IP shown on Serial Monitor).
+2. The UI will connect via WebSocket automatically.
+3. Use:
+    - **Strip:** choose which strip to control (if multiple)
+    - **Color / Brightness:** instant color & brightness changes
+    - **Animation:** pick animation type
+    - **Apply:** apply to selected strip
+    - **Save Preset:** store a preset to FS
+    - **Presets:** load/delete presets
+    - **Scheduler:** set local on/off time and enable it
+    - **OTA:** press “Trigger OTA” then use PlatformIO/Arduino IDE OTA uploader to flash a new firmware
+    - **Reboot:** soft reboot
+
+---
+
+## 🔧 Wiring notes
+
+- Use a stable 5V power supply sized for LED current. 8 LEDs max draw ~ 8 * 60mA = 480mA at full white per strip.
+- Put a 1000 µF electrolytic capacitor across 5V & GND at the LED input.
+- Put a 470Ω resistor in series with the data line.
+- Connect ESP32 GND to LED GND.
+
+If you have two strips, wire second strip data to `DATA_PIN_2` and increase `NUM_STRIPS` to `2`.
+
+---
+
+## 🧩 Extending & Improvements (suggestions)
+
+- Add a Wi-Fi provisioning AP + captive portal (e.g., WiFiManager) to avoid hardcoding Wi-Fi.
+- Make per-strip independent animation states for concurrent different animations.
+- Implement WebSocket auth or HTTP basic auth for security.
+- Add MQTT support for smart home integration (Home Assistant).
+- Add OTA file upload handler to push .bin directly from the web UI.
+- Use FreeRTOS tasks to separate LED animation from network handling for extra robustness.
+
+---
+
+If you want, I can:
+
+- Provide a **per-strip independent** animation implementation (each strip has its own `AnimationState`) and modify the UI to set per-strip animation presets.
+- Add Wi-Fi provisioning (captive portal) so you **don’t need to edit code** for Wi-Fi.
+- Add MQTT integration for Home Assistant auto-discovery.
+
+Which one should I do next?

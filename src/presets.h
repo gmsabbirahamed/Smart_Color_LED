@@ -1,24 +1,48 @@
 #pragma once
-#include <EEPROM.h>
+#include <ArduinoJson.h>
+#include <LittleFS.h>
 #include <FastLED.h>
 
-struct Preset { uint8_t r,g,b,brightness,animation; };
-#define MAX_PRESETS 3
-#define EEPROM_SIZE 64
+// data model
+struct Preset {
+  uint8_t r,g,b;
+  uint8_t brightness;
+  uint8_t animation;
+};
 
-void initPresets(){ EEPROM.begin(EEPROM_SIZE); }
+const char *PRESET_FILE = "/presets.json";
+const uint8_t MAX_PRESETS = 6; // configurable
 
-void savePreset(uint8_t index, CRGB color, uint8_t brightness, uint8_t animation){
-  int addr = index * sizeof(Preset);
-  Preset p = {color.r, color.g, color.b, brightness, animation};
-  EEPROM.put(addr,p);
-  EEPROM.commit();
+void initStorage(){
+  if(!LittleFS.begin(true)){
+    Serial.println("LittleFS mount failed");
+  }
 }
-
-Preset loadPreset(uint8_t index){
-  Preset p;
-  int addr = index * sizeof(Preset);
-  EEPROM.get(addr,p);
-  return p;
+void savePresetsToFS(JsonArray &arr){
+  File f = LittleFS.open(PRESET_FILE, "w");
+  if(!f){ Serial.println("Failed to open preset file for writing"); return; }
+  serializeJson(arr, f);
+  f.close();
+}
+JsonArray loadPresetsFromFS(DynamicJsonDocument &docOut){
+  // docOut must be large enough
+  if(LittleFS.exists(PRESET_FILE)){
+    File f = LittleFS.open(PRESET_FILE, "r");
+    if(f){
+      DeserializationError err = deserializeJson(docOut, f);
+      f.close();
+      if(!err && docOut.is<JsonArray>()){
+        return docOut.as<JsonArray>();
+      }
+    }
+  }
+  // create default
+  JsonArray arr = docOut.to<JsonArray>();
+  for(uint8_t i=0;i<MAX_PRESETS;i++){
+    JsonObject p = arr.createNestedObject();
+    p["r"] = 255; p["g"] = 0; p["b"] = 0; p["brightness"] = 128; p["animation"] = 0;
+  }
+  savePresetsToFS(arr);
+  return arr;
 }
 
